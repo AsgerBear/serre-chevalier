@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serre Chevalier summit wind</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e131c);--panel:light-dark(#f4f6fa,#161d29);--ink:light-dark(#121824,#eef1f6);--soft:light-dark(#566074,#a3adbf);--line:light-dark(#dde2ea,#283143);--act:light-dark(#1b64be,#84b9f3);--on:light-dark(#fff,#0e131c);--red:light-dark(#c9252b,#ff7b78);--s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;margin:0;font-weight:700;letter-spacing:-.015em;text-wrap:balance}h2{font-size:24px}p{margin:.5em 0;max-width:70ch}
+a{color:var(--act)}.wrap{max-width:1160px;margin:auto;padding:clamp(24px,3.4vw,44px) max(16px,4vw)}.alt{background:var(--panel);border-block:1px solid var(--line)}
+button,input{font:inherit;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--soft);font-size:14px}
+.small{font-size:14px;color:var(--soft)}.hot{color:var(--red)}#snap td:first-child,#hours td{white-space:nowrap}
+.mk{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--c);color:#0a0f18;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 0 0 2px var(--bg);cursor:pointer}
+.mk:hover,.mk:focus-visible{outline:2px solid var(--ink);outline-offset:2px;z-index:3}
+#pop,#tip{position:fixed;z-index:20;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.28);padding:12px 14px;font-size:14px;line-height:1.45;width:max-content;max-width:min(290px,calc(100vw - 24px))}
+#pop b,#pop span,#pop em{display:block}#pop b{font-size:15px}#pop .v{font-weight:600;margin-top:6px}#pop span{color:var(--soft)}#pop em{font-style:normal;color:var(--act);font-weight:600;margin-top:8px}
+#tip div{display:flex;gap:8px;align-items:center}#tip i{width:14px;height:3px;border-radius:2px;background:var(--c)}#tip strong{min-width:66px}#tip span{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line)}
+#bar div{max-width:1160px;margin:auto;padding:8px max(16px,4vw);display:flex;gap:10px;align-items:center}
+#bar span{font-weight:600;margin-right:auto}
+#bar a{display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;line-height:1.2;text-decoration:none}
+#bar a:hover{border-color:var(--act);color:var(--act)}#bar svg{flex:none;width:19px;height:19px;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){#bar span{display:none}#bar a{flex:1;justify-content:center;padding-inline:8px}}
+</style>
+<nav id="bar" aria-label="Official resort pages"><div><span>Serre Chevalier</span>
+<a id="news" href="https://serre-chevalier.digisnow.app/forecast/winter/true/en" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Resort bulletin</a>
+<a id="cams" href="https://www.serrechevalier-pass.com/en/webcams" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></svg>Live webcams</a>
+</div></nav>
+<style>
+h1{font-size:clamp(28px,4vw,40px)}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:end}
+.top p{margin:6px 0 0;color:var(--soft)}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+form label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+form input{border:1px solid var(--line);padding:0 10px;background:var(--panel);color:var(--ink)}
+form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
+#go{background:var(--act);color:var(--on)}#go:disabled{opacity:.6}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.seg button{border-radius:0;min-height:42px;background:none;color:var(--soft);padding:0 14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 0;border-block:1px solid var(--line)}
+#stats div{padding:14px 18px;border-left:1px solid var(--line)}#stats div:first-child{border:0;padding-left:0}
+#stats dt{font-size:14px;color:var(--soft)}#stats dd{margin:2px 0 0;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.2}#stats dd small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft);margin-top:3px}
+@media(max-width:760px){#stats{grid-template-columns:1fr 1fr}#stats div:nth-child(odd){border:0;padding-left:0}#stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+#legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 4px;padding:0;list-style:none;font-size:15px}#legend li{display:flex;gap:8px;align-items:center}
+#plot{display:block;width:100%;height:300px;touch-action:pan-y}#plot text{font-size:13px;fill:var(--soft)}
+</style>
+<header class="wrap">
+<div class="top">
+<div><h1 id="title">Wind on the Pic de l’Yret, 2,830 m</h1><p id="where"></p><p id="status" role="status">Loading the live forecast…</p></div>
+<form id="f">
+<label for="from">From<input type="date" id="from" required></label>
+<label for="to">To<input type="date" id="to" required></label>
+<div class="seg" role="group" aria-label="Height"><button type="button" id="hTop" aria-pressed="true">Summit 2,830 m</button><button type="button" id="hMid" aria-pressed="false">Mid 2,100 m</button></div>
+<button id="go">Get latest forecast</button>
+</form>
+</div>
+<dl id="stats"></dl>
+</header>
+
+<section class="wrap" id="chart" style="padding-top:0" hidden>
+<h2>Hourly wind, km/h</h2>
+<ul id="legend"></ul>
+<svg id="plot" role="img" tabindex="0" aria-label="Hourly wind speed from each source. The same numbers are in the hour by hour table."></svg>
+<p class="small">Each line is one forecast source. Shaded columns are ski hours, 09:00–16:00. Hover over the chart, or tap it, to read any hour.</p>
+</section>
+
+<style>
+#days{margin-top:16px}
+.row{display:grid;grid-template-columns:104px 128px minmax(0,1fr) 178px;gap:8px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.hd{font-size:14px;color:var(--soft);padding:0 0 6px;border:0;align-items:end}
+.d{font-weight:600}.k{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.k small{font-size:14px;font-weight:500;letter-spacing:0}.k span{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft);margin-top:4px}
+.ax{position:relative;height:20px;margin:0 12px}.ax span{position:absolute;transform:translateX(-50%)}
+.tr{position:relative;height:28px;margin:0 12px}.tr i,.tr u,.tr s{position:absolute}.tr i{top:-8px;bottom:0;width:1px;background:var(--line)}.tr i.hot{width:2px;margin-left:-1px;background:var(--red)}
+.tr u{top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--soft);opacity:.45}.tr s{left:0;right:0;top:50%;height:1px;background:var(--line)}
+.tr .mk{position:absolute;margin:-12px 0 0 -12px}
+.vals{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--soft);margin:8px 12px 0}.vals span{white-space:nowrap}.vals b{color:var(--ink);font-weight:600}
+@media(max-width:820px){.row{grid-template-columns:1fr auto}.hd{display:none}.k{text-align:right}.mid{grid-column:1/-1;order:3}.wx{grid-column:1/-1;order:4}.ax,.tr,.vals{margin-inline:12px}}
+</style>
+<section class="alt"><div class="wrap" id="live">
+<h2 id="dayh">Day by day</h2>
+<p class="small">Average over ski hours. The large number is the middle value of the sources. Each letter is one source: hover for its details, click to open its website. The grey bar runs from the lowest average to the strongest single hour, and the red line marks 50 km/h.</p>
+<div id="days"></div>
+</div></section>
+
+<style>
+#pick{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;margin:12px -4px 0}#pick button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}#pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#hours th div{display:flex;gap:7px;align-items:center;white-space:nowrap}
+</style>
+<section id="hourly" hidden><div class="wrap">
+<h2>Hour by hour</h2>
+<div id="pick"></div>
+<div class="scroll"><table id="hours"></table></div>
+<p class="small">km/h and the direction the wind comes from. Gusts are for 10 m above each model’s smoothed terrain, so they can read lower than the wind at this height.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<h2>Sources</h2>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Forecast length</th><th>This download</th></tr></thead><tbody id="srcs"></tbody></table></div>
+<p>All four arrive through <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0, free for non-commercial use). The app takes each model’s wind at the 850, 700 and 600 hPa levels and interpolates to the height you chose.</p>
+<p>This is wind in the open air at that height. Ridges can be stronger and sheltered runs calmer. For lift closures and avalanche danger, check the <a href="https://serre-chevalier.digisnow.app/forecast/winter/true/en" target="_blank" rel="noopener">resort bulletin</a> and Météo-France. The highest <a href="https://www.serrechevalier-pass.com/en/webcams" target="_blank" rel="noopener">webcam</a> is Cucumelle, at 2,505 m.</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>What the ski sites said on 30 December 2026</h2>
+<p>A saved copy from around midday, for comparison. It does not update.</p>
+<div class="scroll"><table><thead><tr><th>Day</th><th><a href="https://www.snowtrex.us/france/serre_chevalier/weather.html" target="_blank" rel="noopener">SnowTrex</a></th><th><a href="https://www.snow-forecast.com/resorts/Serre-Chevalier/6day/top/1000" target="_blank" rel="noopener">Snow-Forecast</a></th><th><a href="https://www.snowplaza.co.uk/france/serre-chevalier/serre-chevalier/weather/" target="_blank" rel="noopener">Snowplaza</a>*</th></tr></thead><tbody id="snap"></tbody></table></div>
+<p class="small">Mountain-level wind in km/h. SnowTrex and Snow-Forecast ended on 3 and 4 January. *Snowplaza shows only an icon numbered 2–7; the km/h here assume that number is the Beaufort scale.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<h2>The top slope</h2>
+<p><strong>Pic de l’Yret, 2,830 m</strong>, above Le Monêtier-les-Bains. It is the highest point of the ski area, reached by the three-seat Yret chairlift.</p>
+<p>Sources differ slightly on the height. The <a href="https://www.serre-chevalier.com/en/monetier-bains" target="_blank" rel="noopener">resort</a> gives 2,830 m for the summit of the chairlift, <a href="https://skiresort.info/ski-resort/serre-chevalier-brianconchantemerlevilleneuve-la-sallele-monetier-les-bains/ski-lifts/l89695" target="_blank" rel="noopener">Skiresort.info</a> lists the lift as running from 2,140 to 2,750 m, and most forecast sites round the top to 2,800 m.</p>
+</div></section>
+
+<div id="pop" role="tooltip" hidden></div><div id="tip" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),LAT=44.92,LON=6.49,LV=[850,700,600],KEY='sc-wind-v1';
+const M=[
+{m:'E',id:'ecmwf_ifs025',n:'ECMWF',f:'ECMWF IFS model',by:'European Centre for Medium-Range Weather Forecasts',r:'15 days',u:'https://www.ecmwf.int/en/forecasts',host:'ecmwf.int'},
+{m:'I',id:'icon_seamless',n:'ICON',f:'ICON model',by:'German weather service (DWD)',r:'About 7 days',u:'https://www.dwd.de/EN/',host:'dwd.de'},
+{m:'G',id:'gfs_seamless',n:'GFS',f:'GFS model',by:'US weather service (NOAA)',r:'16 days',u:'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',host:'ncei.noaa.gov'},
+{m:'F',id:'meteofrance_seamless',n:'Météo-France',f:'ARPEGE and AROME models',by:'French weather service (Météo-France)',r:'About 4 days',u:'https://meteofrance.com/',host:'meteofrance.com'}];
+const SNAP=[['Sat 2 Jan','25–35, then 65 at night','15–20 WSW to WNW','50–61 WNW'],['Sun 3 Jan','65–70','5–15 NNW','29–38 NNW'],['Mon 4 Jan','–','30 NNW','29–38 NNW'],['Tue 5 Jan','–','–','29–38 NW'],['Wed 6 Jan','–','–','29–38 NNW'],['Thu 7 Jan','–','–','20–28 NNW'],['Fri 8 Jan','–','–','20–28 NNW'],['Sat 9 Jan','–','–','12–19 NW']];
+let H=2830,data=null,sel=null,busy=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=(s,o)=>day(s).toLocaleDateString('en-GB',o),short=s=>fmt(s,{weekday:'short',day:'numeric',month:'short'}).replace(',',''),long=s=>fmt(s,{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+const ok=x=>typeof x==='number'&&isFinite(x),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const med=a=>{a=a.filter(ok).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null};
+const comp=(u,v)=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(((Math.atan2(-u,-v)*180/Math.PI+360)%360)/22.5)%16];
+const chill=(t,w)=>t<=10&&w>4.8?13.12+.6215*t-11.37*w**.16+.3965*t*w**.16:t;
+
+const url=(m,a,b)=>'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:LAT,longitude:LON,elevation:2830,models:m.id,timezone:'Europe/Paris',wind_speed_unit:'kmh',start_date:a,end_date:b,hourly:[...LV.flatMap(l=>['wind_speed_','wind_direction_','temperature_','geopotential_height_'].map(k=>k+l+'hPa')),'wind_gusts_10m','snowfall','cloud_cover'].join()});
+
+async function get(m,a,b){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{
+    const r=await fetch(url(m,a,b),{signal:c.signal,cache:'no-store'}),j=await r.json().catch(()=>null);
+    if(!r.ok||!j||j.error)throw Error(j&&j.reason||'Server answered '+r.status);
+    if(!j.hourly||!Array.isArray(j.hourly.time))throw Error('Answer had no hourly data');
+    return{h:j.hourly};
+  }catch(e){return{err:e.name==='AbortError'?'No answer after 20 seconds':e instanceof TypeError?'Could not connect':e.message}}
+  finally{clearTimeout(t)}
+}
+
+// one hour of one model, interpolated to height H
+function at(h,i){
+  const p=LV.map(l=>{const z=h['geopotential_height_'+l+'hPa']?.[i],s=h['wind_speed_'+l+'hPa']?.[i],d=h['wind_direction_'+l+'hPa']?.[i],t=h['temperature_'+l+'hPa']?.[i];
+    if(![z,s,d,t].every(ok))return null;const r=d*Math.PI/180;return{z,u:-s*Math.sin(r),v:-s*Math.cos(r),t}}).filter(Boolean).sort((a,b)=>a.z-b.z);
+  if(p.length<2)return null;
+  let k=p.findIndex(x=>x.z>=H);const a=k<0?p[p.length-1]:p[Math.max(0,k-1)],b=k<0?a:p[k],f=a===b?0:(H-a.z)/(b.z-a.z),mix=q=>a[q]+(b[q]-a[q])*f;
+  const u=mix('u'),v=mix('v');return{u,v,w:Math.hypot(u,v),t:mix('t'),g:h.wind_gusts_10m?.[i]};
+}
+
+function build(){
+  const out={};
+  data.res.forEach((r,mi)=>{if(!r.h)return;
+    r.h.time.forEach((t,i)=>{const d=t.slice(0,10),hr=+t.slice(11,13),D=out[d]??={},S=D[mi]??={hrs:{},snow:[],cl:[]};
+      const x=at(r.h,i),sn=r.h.snowfall?.[i],cl=r.h.cloud_cover?.[i];
+      if(ok(sn))S.snow.push(sn);if(x)S.hrs[hr]=x;if(hr>=9&&hr<=16&&ok(cl))S.cl.push(cl)})});
+  return Object.keys(out).sort().map(d=>{
+    const s=[];for(const mi in out[d]){const S=out[d][mi],a=[];for(let h=9;h<=16;h++)if(S.hrs[h])a.push(S.hrs[h]);
+      if(a.length<6)continue;s.push({mi:+mi,hrs:S.hrs,avg:avg(a.map(x=>x.w)),max:Math.max(...a.map(x=>x.w)),dir:comp(avg(a.map(x=>x.u)),avg(a.map(x=>x.v))),t:avg(a.map(x=>x.t)),snow:S.snow.length>=20?S.snow.reduce((x,y)=>x+y,0):null,cl:S.cl.length?avg(S.cl):null})}
+    const w=med(s.map(x=>x.avg)),t=med(s.map(x=>x.t));
+    return{d,s,w,t,snow:med(s.map(x=>x.snow)),cl:med(s.map(x=>x.cl)),lo:s.length?Math.min(...s.map(x=>x.avg)):0,hi:s.length?Math.max(...s.map(x=>x.max)):0};
+  });
+}
+
+const mk=(i,d)=>`<a class="mk" style="--c:var(--s${i})" href="${M[i].u}" target="_blank" rel="noopener" data-i="${i}"${d?` data-d="${esc(d)}"`:''} aria-label="${M[i].n}, open ${M[i].host}">${M[i].m}</a>`;
+let L=[],top=60,ser=[],times=[];
+const differ=x=>{const a=x.s.map(s=>s.avg);const g=Math.max(...a)-Math.min(...a);return g>=15&&g>=.4*x.w},rng=x=>{const a=x.s.map(s=>Math.round(s.avg)),p=Math.min(...a),q=Math.max(...a);return p===q?'':p+'–'+q};
+
+function render(){
+  const up=H===2830,m=up?'2,830 m':'2,100 m';hide();
+  $('title').textContent=up?'Wind on the Pic de l’Yret, 2,830 m':'Wind at mid-mountain, 2,100 m';
+  $('where').textContent=up?'Highest point of Serre Chevalier, at the top of the Yret chairlift':'Middle slopes of Serre Chevalier';
+  $('dayh').textContent='Day by day at '+m;
+  $('hTop').setAttribute('aria-pressed',up);$('hMid').setAttribute('aria-pressed',!up);
+  $('srcs').innerHTML=M.map((m,i)=>{const r=data?.res[i],a=data?.a||$('from').value,b=data?.b||$('to').value;
+    let s='Not loaded yet';if(r?.err)s='Failed: '+esc(r.err);
+    if(r?.h){const n=r.h.time.filter((_,k)=>at(r.h,k));s=n.length?'Covers to '+short(n[n.length-1].slice(0,10)):'No data for these dates'}
+    return`<tr><td><div style="display:flex;gap:10px">${mk(i)}<div><strong>${m.n}</strong><br><span class="small">${m.f}, ${m.by}</span><br><a href="${m.u}" target="_blank" rel="noopener">${m.host}</a></div></div></td><td>${m.r}</td><td>${s}<br><a href="${esc(url(m,a,b))}" target="_blank" rel="noopener">Raw data</a></td></tr>`}).join('');
+  const D=data?build():[];L=D.filter(x=>x.s.length);
+  $('hourly').hidden=$('chart').hidden=$('stats').hidden=!L.length;
+  if(!L.length){$('days').innerHTML='<p>No live numbers to show. The saved ski-site forecasts are further down.</p>';return}
+
+  const hiD=L.reduce((a,b)=>b.w>a.w?b:a),loD=L.reduce((a,b)=>b.w<a.w?b:a),cold=L.reduce((a,b)=>chill(b.t,b.w)<chill(a.t,a.w)?b:a),sn=L.map(x=>x.snow).filter(ok),
+    sub=x=>short(x.d)+(differ(x)?', sources disagree':'');
+  $('stats').innerHTML=[['Windiest day',Math.round(hiD.w)+' km/h',sub(hiD),hiD.w>=50],['Calmest day',Math.round(loD.w)+' km/h',sub(loD)],['Coldest feel',Math.round(chill(cold.t,cold.w))+'°C',short(cold.d)+', with wind chill'],['New snow',sn.length?'About '+Math.round(sn.reduce((a,b)=>a+b,0))+' cm':'–',short(L[0].d)+' to '+short(L[L.length-1].d)]]
+    .map(([a,b,c,h])=>`<div><dt>${a}</dt><dd${h?' class="hot"':''}>${b}<small>${c}</small></dd></div>`).join('');
+
+  const max=Math.max(...L.map(x=>x.hi)),st=max>90?50:max>45?25:10;top=Math.max(st*Math.ceil(max/st),max>38?50:40);
+  const X=v=>(v/top*100).toFixed(2)+'%',ticks=[];for(let v=0;v<=top;v+=st)ticks.push(v);
+  $('days').innerHTML=`<div class="row hd"><div>Day</div><div>Average, km/h</div><div class="mid"><div class="ax">${ticks.map(v=>`<span style="left:${X(v)}">${v}</span>`).join('')}</div></div><div>Weather</div></div>`+D.map(x=>{
+    if(!x.s.length)return`<div class="row"><div class="d">${short(x.d)}</div><div>No data yet</div></div>`;
+    const sky=x.cl==null?'':x.cl<30?'Mostly clear':x.cl<70?'Some cloud':'Cloudy',r=rng(x);
+    return`<div class="row"><div class="d">${short(x.d)}</div><div class="k${x.w>=50?' hot':''}">${Math.round(x.w)} <small>km/h</small>${r?`<span>${differ(x)?'Sources disagree: ':'Range '}${r}</span>`:''}</div>
+<div class="mid"><div class="tr">${ticks.map(v=>`<i${v===50?' class="hot"':''} style="left:${X(v)}"></i>`).join('')}<s></s><u style="left:${X(x.lo)};width:${X(x.hi-x.lo)}"></u>${[...x.s].sort((a,b)=>a.avg-b.avg).map(s=>mk(s.mi,x.d).replace('style="',`style="left:${X(s.avg)};`)).join('')}</div>
+<div class="vals">${x.s.map(s=>`<span>${M[s.mi].n} <b>${Math.round(s.avg)} ${s.dir}</b></span>`).join('')}</div></div>
+<div class="wx">${Math.round(x.t)}°C, feels like ${Math.round(chill(x.t,x.w))}°C<br><span class="small">${[sky,x.snow==null?'':x.snow<.5?'no new snow':'about '+Math.round(x.snow)+' cm of snow'].filter(Boolean).join(', ')}</span></div></div>`}).join('');
+  spread();
+
+  if(!L.some(x=>x.d===sel))sel=hiD.d;
+  $('pick').innerHTML=L.map(x=>`<button type="button" data-d="${esc(x.d)}" aria-pressed="${x.d===sel}">${short(x.d)}</button>`).join('');
+  const q=L.find(x=>x.d===sel);let rows='';
+  for(let h=8;h<=17;h++){const g=q.s.map(s=>s.hrs[h]?.g).filter(ok);
+    rows+=`<tr><td><strong>${p2(h)}:00</strong></td>${q.s.map(s=>{const z=s.hrs[h];return z?`<td><strong class="${z.w>=50?'hot':''}">${Math.round(z.w)}</strong> ${comp(z.u,z.v)}</td>`:'<td>–</td>'}).join('')}<td>${g.length?Math.round(Math.max(...g)):'–'}</td></tr>`}
+  $('hours').innerHTML=`<thead><tr><th>Time</th>${q.s.map(s=>`<th><div>${mk(s.mi,q.d)}${M[s.mi].n}</div></th>`).join('')}<th>Highest gust</th></tr></thead><tbody>${rows}</tbody>`;
+
+  const f=data.res.find(r=>r.h);times=f.h.time;ser=data.res.map(r=>r.h?times.map((_,i)=>at(r.h,i)):null);
+  $('legend').innerHTML=M.map((m,i)=>ser[i]&&ser[i].some(Boolean)?`<li>${mk(i)}${m.n}</li>`:'').join('');
+  draw();
+}
+
+// letters that would touch go onto a second or third line
+function spread(){for(const t of document.querySelectorAll('.tr')){const W=t.clientWidth,last=[],a=[...t.querySelectorAll('.mk')];
+  const r=a.map(e=>{const x=parseFloat(e.style.left)/100*W;let k=0;while(last[k]!==undefined&&x-last[k]<27)k++;last[k]=x;return k}),n=last.length;
+  t.style.height=n*28+'px';a.forEach((e,i)=>e.style.top=r[i]*28+14+'px')}}
+
+let G=null;
+function draw(){
+  const s=$('plot'),W=s.clientWidth,Ht=s.clientHeight;if(!W||!L.length)return;
+  const l=30,r=W-26,t=12,b=Ht-28,n=times.length,x=i=>l+i/(n-1)*(r-l),y=v=>b-v/ym*(b-t);
+  const mx=Math.max(...ser.flatMap(a=>a?a.map(z=>z?z.w:0):[])),st=mx>90?50:mx>45?25:10,ym=Math.max(st*Math.ceil(mx/st),mx>38?50:st);
+  let o='';const nd=n/24;
+  for(let d=0;d<nd;d++){const a=x(d*24+9),z=x(Math.min(n-1,d*24+16)),D=times[d*24].slice(0,10);
+    o+=`<rect x="${a}" y="${t}" width="${z-a}" height="${b-t}" fill="var(--panel)"/>`;
+    if(W/nd>=52||d%2===0)o+=`<text x="${(a+z)/2}" y="${Ht-8}" text-anchor="middle">${W/nd>=80?short(D).replace(/ \w+$/,''):fmt(D,{day:'numeric'})+' '+fmt(D,{month:'short'})}</text>`}
+  for(let v=0;v<=ym;v+=st)o+=`<line x1="${l}" x2="${r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v===50?'--red':'--line'})"${v===50?' stroke-dasharray="4 4"':''}/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const ends=[];
+  ser.forEach((a,i)=>{if(!a)return;let p='',on=false,e=-1;a.forEach((z,k)=>{if(!z){on=false;return}p+=(on?'L':'M')+x(k).toFixed(1)+' '+y(z.w).toFixed(1);on=true;e=k});
+    if(e<0)return;o+=`<path d="${p}" fill="none" stroke="var(--s${i})" stroke-width="2" stroke-linejoin="round"/>`;ends.push({i,x:x(e),y:y(a[e].w)})});
+  ends.sort((p,q)=>p.y-q.y).forEach((e,k)=>{for(const q of ends.slice(0,k))if(Math.abs(q.x-e.x)<20&&e.y-q.y<16)e.y=q.y+16;
+    o+=`<text x="${e.x+7}" y="${e.y+5}" style="font-weight:700;fill:var(--ink)">${M[e.i].m}</text>`});
+  s.setAttribute('viewBox',`0 0 ${W} ${Ht}`);s.innerHTML=o+'<g id="cx"></g>';G={x,y,l,r,t,b,n};
+}
+let cur=-1;
+function cross(i,cy){
+  cur=i;const x=G.x(i),bx=$('plot').getBoundingClientRect(),tip=$('tip');
+  $('cx').innerHTML=`<line x1="${x}" x2="${x}" y1="${G.t}" y2="${G.b}" stroke="var(--soft)"/>`+ser.map((a,k)=>a&&a[i]?`<circle cx="${x}" cy="${G.y(a[i].w)}" r="5" fill="var(--s${k})" stroke="var(--bg)" stroke-width="2"/>`:'').join('');
+  tip.innerHTML=`<span>${short(times[i].slice(0,10))}, ${times[i].slice(11,16)}</span>`+ser.map((a,k)=>a&&a[i]?`<div style="--c:var(--s${k})"><i></i><strong>${Math.round(a[i].w)} ${comp(a[i].u,a[i].v)}</strong><span>${M[k].n}</span></div>`:'').join('');
+  tip.hidden=false;const w=tip.offsetWidth,px=bx.left+x;tip.style.left=Math.max(8,px+14+w>innerWidth-8?px-14-w:px+14)+'px';tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,(cy??bx.top+60)-20))+'px';
+}
+function hide(){$('pop').hidden=$('tip').hidden=true;tapped=null;cur=-1;if($('cx'))$('cx').innerHTML=''}
+let tapped=null;
+const P=$('plot');
+P.addEventListener('pointermove',e=>{if(!G)return;const x=e.clientX-P.getBoundingClientRect().left;cross(Math.max(0,Math.min(G.n-1,Math.round((x-G.l)/(G.r-G.l)*(G.n-1)))),e.clientY)});
+P.addEventListener('pointerdown',e=>P.dispatchEvent(new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY})));
+P.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});P.addEventListener('blur',hide);
+P.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&G){e.preventDefault();cross(Math.max(0,Math.min(G.n-1,cur<0?12:cur+d)))}});
+
+// badge popup: hover or keyboard focus shows it; a click opens the site; on touch the first tap shows it
+function pop(a,touch){
+  const m=M[a.dataset.i],s=L.find(x=>x.d===a.dataset.d)?.s.find(s=>s.mi===+a.dataset.i),p=$('pop');p.replaceChildren();
+  const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e)};
+  add('b',m.n);add('span',m.f+', '+m.by);
+  if(s){add('div',`${short(a.dataset.d)}: ${Math.round(s.avg)} km/h from ${s.dir}`,'v');add('span',`Strongest hour ${Math.round(s.max)} km/h, ${Math.round(s.t)}°C`)}
+  add('em',(touch?'Tap again to open ':'Click to open ')+m.host);
+  p.hidden=false;const r=a.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';p.style.top=(r.top-h-10>8?r.top-h-10:r.bottom+10)+'px';
+}
+const bad=e=>e.target.closest?.('.mk');
+let kind='mouse';
+document.addEventListener('pointerdown',e=>{kind=e.pointerType;if(kind!=='mouse'&&!bad(e)&&!e.target.closest('#plot'))hide()},true);
+document.addEventListener('pointerover',e=>{const a=bad(e);if(a&&e.pointerType==='mouse')pop(a)});
+document.addEventListener('pointerout',e=>{if(bad(e)&&e.pointerType==='mouse')$('pop').hidden=true});
+document.addEventListener('focusin',e=>{const a=bad(e);if(a&&a.matches(':focus-visible'))pop(a)});
+document.addEventListener('focusout',e=>{if(bad(e)&&kind==='mouse')$('pop').hidden=true});
+document.addEventListener('click',e=>{const a=bad(e);if(!a)return;if(e.detail&&kind!=='mouse'&&tapped!==a){e.preventDefault();pop(a,true);tapped=a}else hide()});
+document.addEventListener('keydown',e=>{kind='mouse';if(e.key==='Escape')hide()});
+addEventListener('scroll',hide,{passive:true});
+new ResizeObserver(()=>{hide();draw();spread()}).observe($('live'));
+
+function say(){
+  const good=data?.res.filter(r=>r.h).length||0,L=data?build().filter(x=>x.s.length):[];
+  if(!L.length)return'The live forecast did not load. '+(good?'No source covers these dates yet.':'If you are viewing this inside a chat preview, download the file and open it in Chrome, Safari, Edge or Firefox.');
+  const when=new Date(data.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  return`${good} of ${M.length} sources loaded. Updated ${when}.`;
+}
+
+async function load(){
+  if(busy)return;const a=$('from').value,b=$('to').value,n=Math.round((day(b)-day(a))/864e5);
+  if(!a||!b||n<0||n>15){$('status').textContent='Choose an end date on or after the start, at most 16 days in total.';return}
+  if(day(b)>plus(new Date(),15)){$('status').textContent='Forecasts reach about 15 days ahead. Choose an earlier end date.';return}
+  busy=true;$('go').disabled=true;$('go').textContent='Getting forecast…';
+  try{
+    const res=await Promise.all(M.map(m=>get(m,a,b)));
+    if(res.some(r=>r.h)||!data){data={a,b,at:Date.now(),res};render();$('status').textContent=say();if(res.some(r=>r.h))try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
+    else{$('from').value=data.a;$('to').value=data.b;$('status').textContent='Could not refresh ('+res[0].err+'). Showing the last download. '+say()}
+  }catch(e){$('status').textContent='Something went wrong: '+e.message}
+  finally{busy=false;$('go').disabled=false;$('go').textContent='Get latest forecast'}
+}
+
+$('snap').innerHTML=SNAP.map(r=>'<tr>'+r.map((c,i)=>i?`<td>${c}</td>`:`<td><strong>${c}</strong></td>`).join('')+'</tr>').join('');
+const now=new Date(),trip=iso(now)<='2027-01-09'&&iso(now)>='2026-12-25';
+$('from').value=trip?'2027-01-02':iso(now);$('to').value=trip?'2027-01-09':iso(plus(now,7));
+try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&Array.isArray(c.res)&&c.res.length===M.length&&c.b>=iso(now)){data=c;$('from').value=c.a;$('to').value=c.b;$('status').textContent=say()}}catch{}
+$('f').addEventListener('submit',e=>{e.preventDefault();load()});
+for(const[i,h]of[['hTop',2830],['hMid',2100]])$(i).addEventListener('click',()=>{H=h;render();if(data)$('status').textContent=say()});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const sl=$('pick').scrollLeft;sel=b.dataset.d;render();$('pick').scrollLeft=sl;$('pick').querySelector('[aria-pressed=true]').focus({preventScroll:true})}});
+render();load();
+}
+</script>
+</body>
+</html>
