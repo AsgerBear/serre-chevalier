@@ -6,7 +6,7 @@
 <title>Serre Chevalier summit wind</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e131c);--panel:light-dark(#f4f6fa,#161d29);--ink:light-dark(#121824,#eef1f6);--soft:light-dark(#566074,#a3adbf);--line:light-dark(#dde2ea,#283143);--act:light-dark(#1b64be,#84b9f3);--on:light-dark(#fff,#0e131c);--red:light-dark(#c9252b,#ff7b78);--s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e131c);--panel:light-dark(#f4f6fa,#161d29);--ink:light-dark(#121824,#eef1f6);--soft:light-dark(#566074,#a3adbf);--line:light-dark(#dde2ea,#283143);--act:light-dark(#1b64be,#84b9f3);--on:light-dark(#fff,#0e131c);--red:light-dark(#c9252b,#ff7b78);--s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#39a84c,#35b34a);--s6:light-dark(#9a84f0,#9887ef)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.15;margin:0;font-weight:700;letter-spacing:-.015em;text-wrap:balance}h2{font-size:24px}p{margin:.5em 0;max-width:70ch}
@@ -46,6 +46,14 @@ form input{border:1px solid var(--line);padding:0 10px;background:var(--panel);c
 form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 #go{background:var(--act);color:var(--on)}#go:disabled{opacity:.6}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.seg button{border:0;font-weight:600;cursor:pointer;border-radius:0;min-height:42px;background:none;color:var(--soft);padding:0 14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#models{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+#models p{margin:0 6px 0 0;font-weight:600;font-size:15px}
+#models button{display:flex;gap:9px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px 5px 8px;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
+#models button:hover{border-color:var(--act)}#models small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#models i{position:relative;flex:none;width:34px;height:20px;border-radius:10px;background:var(--c)}#models i::after{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+#models [aria-pressed=false]{background:none;color:var(--soft)}#models [aria-pressed=false] i{background:var(--line)}#models [aria-pressed=false] i::after{right:auto;left:3px;background:var(--soft)}
+#models #allon{padding:5px 12px;background:none;color:var(--act)}
+@media(max-width:560px){#models{display:grid;grid-template-columns:1fr 1fr}#models p,#models #allon{grid-column:1/-1}#models #allon{justify-content:center}}
 #stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:26px 0 0;border-block:1px solid var(--line)}
 #stats div{padding:14px 18px;border-left:1px solid var(--line)}#stats div:first-child{border:0;padding-left:0}
 #stats dt{font-size:14px;color:var(--soft)}#stats dd{margin:2px 0 0;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.2}#stats dd small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--soft);margin-top:3px}
@@ -63,6 +71,7 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 <button id="go">Get latest forecast</button>
 </form>
 </div>
+<div id="models" role="group" aria-label="Weather models to use"></div>
 <dl id="stats"></dl>
 </header>
 
@@ -89,7 +98,7 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 <section class="alt"><div class="wrap" id="live">
 <h2 id="dayh">Day by day</h2>
 <p class="small"><strong>Wind speed</strong> is the steady wind in the open air at this height, averaged over ski hours (09:00–16:00). <strong>Gusts</strong> are the strongest short bursts in those hours. Large numbers are the middle value of the sources.</p>
-<p class="small">Each letter marks one source’s wind speed: hover for details, click to open its website. The grey bar runs from the lowest average to the strongest gust. The red line is 50 km/h.</p>
+<p class="small">Each letter marks one source’s wind speed: hover for details, click to open its website. The grey bar runs from the lowest to the strongest figure, gusts included. MeteoSwiss publishes gusts here but no wind at this height, so it has no letter on the scale. The red line is 50 km/h.</p>
 <div id="days"></div>
 </div></section>
 
@@ -107,8 +116,9 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 
 <section class="alt"><div class="wrap">
 <h2>Sources</h2>
-<div class="scroll"><table><thead><tr><th>Source</th><th>Forecast length</th><th>This download</th></tr></thead><tbody id="srcs"></tbody></table></div>
-<p>All four arrive through <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0, free for non-commercial use). The app takes each model’s wind at the 850, 700 and 600 hPa levels and interpolates to the height you chose.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Detail</th><th>Reaches</th><th>This download</th></tr></thead><tbody id="srcs"></tbody></table></div>
+<p>All of them arrive through <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0, free for non-commercial use). The app takes each model’s wind at the 850, 700 and 600 hPa levels and interpolates to the height you chose. MeteoSwiss counts towards gusts, snow and cloud only.</p>
+<p>Models with 1–2 km detail see the shape of the mountains far better than global ones, but they reach only 2 to 5 days ahead. ICON and Météo-France switch to coarser versions after about 2 days. ICON, MeteoSwiss and ItaliaMeteo share the same core model, so agreement between them counts for less than agreement with the others.</p>
 <p>This is wind in the open air at that height. Ridges can be stronger and sheltered runs calmer. For lift closures and avalanche danger, check the <a href="https://serre-chevalier.digisnow.app/forecast/winter/true/en" target="_blank" rel="noopener">resort bulletin</a> and Météo-France. The highest <a href="https://www.serrechevalier-pass.com/en/webcams" target="_blank" rel="noopener">webcam</a> is Cucumelle, at 2,505 m.</p>
 </div></section>
 
@@ -129,12 +139,16 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 
 <script>
 {
-const $=i=>document.getElementById(i),LAT=44.92,LON=6.49,LV=[850,700,600],KEY='sc-wind-v1';
+const $=i=>document.getElementById(i),LAT=44.9306,LON=6.4915,LV=[850,700,600],KEY='sc-wind-v2';
 const M=[
 {m:'E',id:'ecmwf_ifs025',n:'ECMWF',f:'ECMWF IFS model',by:'European Centre for Medium-Range Weather Forecasts',r:'15 days',u:'https://www.ecmwf.int/en/forecasts',host:'ecmwf.int'},
 {m:'I',id:'icon_seamless',n:'ICON',f:'ICON model',by:'German weather service (DWD)',r:'About 7 days',u:'https://www.dwd.de/EN/',host:'dwd.de'},
 {m:'G',id:'gfs_seamless',n:'GFS',f:'GFS model',by:'US weather service (NOAA)',r:'16 days',u:'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',host:'ncei.noaa.gov'},
-{m:'F',id:'meteofrance_seamless',n:'Météo-France',f:'ARPEGE and AROME models',by:'French weather service (Météo-France)',r:'About 4 days',u:'https://meteofrance.com/',host:'meteofrance.com'}];
+{m:'F',id:'meteofrance_seamless',n:'Météo-France',f:'ARPEGE and AROME models',by:'French weather service (Météo-France)',r:'About 4 days',u:'https://meteofrance.com/',host:'meteofrance.com'},
+{m:'S',id:'meteoswiss_icon_seamless',n:'MeteoSwiss',f:'ICON-CH1 and CH2 models',by:'Swiss weather service',r:'5 days',u:'https://www.meteoswiss.admin.ch/weather/warning-and-forecasting-systems/icon-forecasting-systems.html',host:'meteoswiss.admin.ch',sfc:true},
+{m:'A',id:'italia_meteo_arpae_icon_2i',n:'ItaliaMeteo',f:'ICON-2I model',by:'Italian weather service (ItaliaMeteo and ARPAE)',r:'3 days',u:'https://www.arpae.it/',host:'arpae.it'},
+{m:'U',id:'ukmo_seamless',n:'Met Office',f:'Unified Model, global',by:'UK weather service',r:'7 days',u:'https://www.metoffice.gov.uk/research/approach/modelling-systems/unified-model/weather-forecasting',host:'metoffice.gov.uk'}];
+const RES=['25 km','2–11 km','13–25 km','1–11 km','1–2 km','2 km','10 km'],on=M.map(()=>true);
 const SNAP=[['Sat 2 Jan','25–35, then 65 at night','15–20 WSW to WNW','50–61 WNW'],['Sun 3 Jan','65–70','5–15 NNW','29–38 NNW'],['Mon 4 Jan','–','30 NNW','29–38 NNW'],['Tue 5 Jan','–','–','29–38 NW'],['Wed 6 Jan','–','–','29–38 NNW'],['Thu 7 Jan','–','–','20–28 NNW'],['Fri 8 Jan','–','–','20–28 NNW'],['Sat 9 Jan','–','–','12–19 NW']];
 let H=2830,data=null,sel=null,busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -146,7 +160,7 @@ const med=a=>{a=a.filter(ok).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(
 const comp=(u,v)=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(((Math.atan2(-u,-v)*180/Math.PI+360)%360)/22.5)%16];
 const chill=(t,w)=>t<=10&&w>4.8?13.12+.6215*t-11.37*w**.16+.3965*t*w**.16:t;
 
-const url=(m,a,b)=>'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:LAT,longitude:LON,elevation:2830,models:m.id,timezone:'Europe/Paris',wind_speed_unit:'kmh',start_date:a,end_date:b,hourly:[...LV.flatMap(l=>['wind_speed_','wind_direction_','temperature_','geopotential_height_'].map(k=>k+l+'hPa')),'wind_gusts_10m','snowfall','cloud_cover'].join()});
+const url=(m,a,b)=>'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:LAT,longitude:LON,elevation:2830,models:m.id,timezone:'Europe/Paris',wind_speed_unit:'kmh',start_date:a,end_date:b,hourly:[...(m.sfc?[]:LV).flatMap(l=>['wind_speed_','wind_direction_','temperature_','geopotential_height_'].map(k=>k+l+'hPa')),'wind_gusts_10m','snowfall','cloud_cover'].join()});
 
 async function get(m,a,b){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
@@ -160,7 +174,8 @@ async function get(m,a,b){
 }
 
 // one hour of one model, interpolated to height H
-function at(h,i){
+function at(h,i,sfc){
+  if(sfc){const g=h.wind_gusts_10m?.[i];return ok(g)?{u:null,v:null,w:null,t:null,g}:null} // no wind at altitude from this source, gusts only
   const p=LV.map(l=>{const z=h['geopotential_height_'+l+'hPa']?.[i],s=h['wind_speed_'+l+'hPa']?.[i],d=h['wind_direction_'+l+'hPa']?.[i],t=h['temperature_'+l+'hPa']?.[i];
     if(![z,s,d,t].every(ok))return null;const r=d*Math.PI/180;return{z,u:-s*Math.sin(r),v:-s*Math.cos(r),t}}).filter(Boolean).sort((a,b)=>a.z-b.z);
   if(p.length<2)return null;
@@ -170,22 +185,22 @@ function at(h,i){
 
 function build(){
   const out={};
-  data.res.forEach((r,mi)=>{if(!r.h)return;
+  data.res.forEach((r,mi)=>{if(!r.h||!on[mi])return;const sfc=M[mi].sfc;
     r.h.time.forEach((t,i)=>{const d=t.slice(0,10),hr=+t.slice(11,13),D=out[d]??={},S=D[mi]??={hrs:{},snow:[],cl:[]};
-      const x=at(r.h,i),sn=r.h.snowfall?.[i],cl=r.h.cloud_cover?.[i];
+      const x=at(r.h,i,sfc),sn=r.h.snowfall?.[i],cl=r.h.cloud_cover?.[i];
       if(ok(sn))S.snow.push(sn);if(x)S.hrs[hr]=x;if(hr>=9&&hr<=16&&ok(cl))S.cl.push(cl)})});
   return Object.keys(out).sort().map(d=>{
     const s=[];for(const mi in out[d]){const S=out[d][mi],a=[];for(let h=9;h<=16;h++)if(S.hrs[h])a.push(S.hrs[h]);
-      if(a.length<6)continue;s.push({mi:+mi,hrs:S.hrs,avg:avg(a.map(x=>x.w)),max:Math.max(...a.map(x=>x.w)),gust:a.some(x=>ok(x.g))?Math.max(...a.map(x=>x.g).filter(ok)):null,dir:comp(avg(a.map(x=>x.u)),avg(a.map(x=>x.v))),t:avg(a.map(x=>x.t)),snow:S.snow.length>=20?S.snow.reduce((x,y)=>x+y,0):null,cl:S.cl.length?avg(S.cl):null})}
+      if(a.length<6)continue;const sfc=M[mi].sfc;s.push({mi:+mi,hrs:S.hrs,avg:sfc?null:avg(a.map(x=>x.w)),max:sfc?null:Math.max(...a.map(x=>x.w)),gust:a.some(x=>ok(x.g))?Math.max(...a.map(x=>x.g).filter(ok)):null,dir:sfc?'':comp(avg(a.map(x=>x.u)),avg(a.map(x=>x.v))),t:sfc?null:avg(a.map(x=>x.t)),snow:S.snow.length>=20?S.snow.reduce((x,y)=>x+y,0):null,cl:S.cl.length?avg(S.cl):null})}
     const w=med(s.map(x=>x.avg)),t=med(s.map(x=>x.t));
-    return{d,s,w,t,gust:med(s.map(x=>x.gust)),snow:med(s.map(x=>x.snow)),cl:med(s.map(x=>x.cl)),lo:s.length?Math.min(...s.map(x=>x.avg)):0,hi:s.length?Math.max(...s.map(x=>x.max)):0};
+    return{d,s,w,t,gust:med(s.map(x=>x.gust)),snow:med(s.map(x=>x.snow)),cl:med(s.map(x=>x.cl)),lo:Math.min(...s.flatMap(x=>[x.avg,x.gust]).filter(ok)),hi:Math.max(...s.flatMap(x=>[x.max,x.gust]).filter(ok))};
   });
 }
 
 const mk=(i,d)=>`<a class="mk" style="--c:var(--s${i})" href="${M[i].u}" target="_blank" rel="noopener" data-i="${i}"${d?` data-d="${esc(d)}"`:''} aria-label="${M[i].n}, open ${M[i].host}">${M[i].m}</a>`;
 let L=[],top=60,ser=[],times=[];
 let mode='w';
-const differ=x=>{const a=x.s.map(s=>s.avg);const g=Math.max(...a)-Math.min(...a);return g>=15&&g>=.4*x.w},rng=(x,q0='avg')=>{const a=x.s.map(s=>s[q0]).filter(ok).map(Math.round),p=Math.min(...a),q=Math.max(...a);return p===q?'':p+'–'+q};
+const differ=x=>{const a=x.s.map(s=>s.avg).filter(ok);const g=Math.max(...a)-Math.min(...a);return g>=15&&g>=.4*x.w},rng=(x,q0='avg')=>{const a=x.s.map(s=>s[q0]).filter(ok).map(Math.round),p=Math.min(...a),q=Math.max(...a);return a.length<2||p===q?'':p+'–'+q};
 
 function render(){
   const up=H===2830,m=up?'2,830 m':'2,100 m';hide();
@@ -193,17 +208,18 @@ function render(){
   $('where').textContent=up?'Highest point of Serre Chevalier, at the top of the Yret chairlift':'Middle slopes of Serre Chevalier';
   $('dayh').textContent='Day by day at '+m;
   $('hTop').setAttribute('aria-pressed',up);$('hMid').setAttribute('aria-pressed',!up);
+  $('models').innerHTML='<p>Models</p>'+M.map((m,i)=>{const r=data?.res[i];return`<button type="button" id="on${i}" data-i="${i}" style="--c:var(--s${i})" aria-pressed="${on[i]}"><i></i><span>${m.n}<small>${r?.err?'Not loaded':RES[i]+', '+m.r.replace('About ','')}</small></span></button>`}).join('')+(on.every(Boolean)?'':'<button type="button" id="allon">Turn all on</button>');
   $('srcs').innerHTML=M.map((m,i)=>{const r=data?.res[i],a=data?.a||$('from').value,b=data?.b||$('to').value;
     let s='Not loaded yet';if(r?.err)s='Failed: '+esc(r.err);
-    if(r?.h){const n=r.h.time.filter((_,k)=>at(r.h,k));s=n.length?'Covers to '+short(n[n.length-1].slice(0,10)):'No data for these dates'}
-    return`<tr><td><div style="display:flex;gap:10px">${mk(i)}<div><strong>${m.n}</strong><br><span class="small">${m.f}, ${m.by}</span><br><a href="${m.u}" target="_blank" rel="noopener">${m.host}</a></div></div></td><td>${m.r}</td><td>${s}<br><a href="${esc(url(m,a,b))}" target="_blank" rel="noopener">Raw data</a></td></tr>`}).join('');
+    if(r?.h){const n=r.h.time.filter((_,k)=>at(r.h,k,m.sfc));s=(n.length?'Covers to '+short(n[n.length-1].slice(0,10)):'No data for these dates')+(on[i]?'':', switched off')}
+    return`<tr><td><div style="display:flex;gap:10px">${mk(i)}<div><strong>${m.n}</strong><br><span class="small">${m.f}, ${m.by}</span><br><a href="${m.u}" target="_blank" rel="noopener">${m.host}</a></div></div></td><td>${RES[i]}</td><td>${m.r}</td><td>${s}<br><a href="${esc(url(m,a,b))}" target="_blank" rel="noopener">Raw data</a></td></tr>`}).join('');
   const D=data?build():[];L=D.filter(x=>x.s.length);
   $('hourly').hidden=$('chart').hidden=$('stats').hidden=!L.length;
-  if(!L.length){$('days').innerHTML='<p>No live numbers to show. The saved ski-site forecasts are further down.</p>';return}
+  if(!L.length){$('days').innerHTML='<p>'+(data?.res.some(r=>r.h)?'The models you switched on have nothing for these dates.':'No live numbers to show. The saved ski-site forecasts are further down.')+'</p>';return}
 
-  const gD=L.filter(x=>ok(x.gust)).reduce((a,b)=>!a||b.gust>a.gust?b:a,null),hiD=L.reduce((a,b)=>b.w>a.w?b:a),loD=L.reduce((a,b)=>b.w<a.w?b:a),cold=L.reduce((a,b)=>chill(b.t,b.w)<chill(a.t,a.w)?b:a),sn=L.map(x=>x.snow).filter(ok),
+  const gD=L.filter(x=>ok(x.gust)).reduce((a,b)=>!a||b.gust>a.gust?b:a,null),Lw=L.filter(x=>ok(x.w)),hiD=Lw.length?Lw.reduce((a,b)=>b.w>a.w?b:a):null,loD=hiD&&Lw.reduce((a,b)=>b.w<a.w?b:a),cold=hiD&&Lw.reduce((a,b)=>chill(b.t,b.w)<chill(a.t,a.w)?b:a),sn=L.map(x=>x.snow).filter(ok),
     sub=x=>short(x.d)+(differ(x)?', sources disagree':'');
-  $('stats').innerHTML=[['Strongest gusts',gD?Math.round(gD.gust)+' km/h':'–',gD?short(gD.d):'No gust data',gD&&gD.gust>=50],['Windiest day',Math.round(hiD.w)+' km/h',sub(hiD),hiD.w>=50],['Calmest day',Math.round(loD.w)+' km/h',sub(loD)],['Coldest feel',Math.round(chill(cold.t,cold.w))+'°C',short(cold.d)+', with wind chill'],['New snow',sn.length?'About '+Math.round(sn.reduce((a,b)=>a+b,0))+' cm':'–',short(L[0].d)+' to '+short(L[L.length-1].d)]]
+  $('stats').innerHTML=[['Strongest gusts',gD?Math.round(gD.gust)+' km/h':'–',gD?short(gD.d):'No gust data',gD&&gD.gust>=50],...(hiD?[['Windiest day',Math.round(hiD.w)+' km/h',sub(hiD),hiD.w>=50],['Calmest day',Math.round(loD.w)+' km/h',sub(loD)],['Coldest feel',Math.round(chill(cold.t,cold.w))+'°C',short(cold.d)+', with wind chill']]:[]),['New snow',sn.length?'About '+Math.round(sn.reduce((a,b)=>a+b,0))+' cm':'–',short(L[0].d)+' to '+short(L[L.length-1].d)]]
     .map(([a,b,c,h])=>`<div><dt>${a}</dt><dd${h?' class="hot"':''}>${b}<small>${c}</small></dd></div>`).join('');
 
   for(const x of L)x.hi=Math.max(x.hi,...x.s.map(s=>s.gust).filter(ok));
@@ -212,20 +228,19 @@ function render(){
   $('days').innerHTML=`<div class="row hd"><div>Day</div><div>Wind speed</div><div>Gusts</div><div class="mid"><div class="ax">${ticks.map(v=>`<span style="left:${X(v)}">${v}</span>`).join('')}</div></div><div>Weather</div></div>`+D.map(x=>{
     if(!x.s.length)return`<div class="row"><div class="d">${short(x.d)}</div><div>No data yet</div></div>`;
     const sky=x.cl==null?'':x.cl<30?'Mostly clear':x.cl<70?'Some cloud':'Cloudy',r=rng(x);
-    return`<div class="row"><div class="d">${short(x.d)}</div><div class="k${x.w>=50?' hot':''}"><em>Wind speed</em>${Math.round(x.w)} <small>km/h</small>${r?`<span>${differ(x)?'Sources disagree: ':'Range '}${r}</span>`:''}</div><div class="k${x.gust>=50?' hot':''}"><em>Gusts</em>${ok(x.gust)?`${Math.round(x.gust)} <small>km/h</small>${rng(x,'gust')?`<span>Range ${rng(x,'gust')}</span>`:''}`:'–'}</div>
-<div class="mid"><div class="tr">${ticks.map(v=>`<i${v===50?' class="hot"':''} style="left:${X(v)}"></i>`).join('')}<s></s><u style="left:${X(x.lo)};width:${X(x.hi-x.lo)}"></u>${[...x.s].sort((a,b)=>a.avg-b.avg).map(s=>mk(s.mi,x.d).replace('style="',`style="left:${X(s.avg)};`)).join('')}</div>
-<div class="vals">${x.s.map(s=>`<span>${M[s.mi].n} <b>${Math.round(s.avg)} ${s.dir}</b>${ok(s.gust)?', gusts '+Math.round(s.gust):''}</span>`).join('')}</div></div>
-<div class="wx">${Math.round(x.t)}°C, feels like ${Math.round(chill(x.t,x.w))}°C<br><span class="small">${[sky,x.snow==null?'':x.snow<.5?'no new snow':'about '+Math.round(x.snow)+' cm of snow'].filter(Boolean).join(', ')}</span></div></div>`}).join('');
+    return`<div class="row"><div class="d">${short(x.d)}</div><div class="k${x.w>=50?' hot':''}"><em>Wind speed</em>${ok(x.w)?Math.round(x.w)+' <small>km/h</small>':'–'}${r?`<span>${differ(x)?'Sources disagree: ':'Range '}${r}</span>`:''}</div><div class="k${x.gust>=50?' hot':''}"><em>Gusts</em>${ok(x.gust)?`${Math.round(x.gust)} <small>km/h</small>${rng(x,'gust')?`<span>Range ${rng(x,'gust')}</span>`:''}`:'–'}</div>
+<div class="mid"><div class="tr">${ticks.map(v=>`<i${v===50?' class="hot"':''} style="left:${X(v)}"></i>`).join('')}<s></s><u style="left:${X(x.lo)};width:${X(x.hi-x.lo)}"></u>${x.s.filter(s=>ok(s.avg)).sort((a,b)=>a.avg-b.avg).map(s=>mk(s.mi,x.d).replace('style="',`style="left:${X(s.avg)};`)).join('')}</div>
+<div class="vals">${x.s.map(s=>`<span>${M[s.mi].n}${ok(s.avg)?` <b>${Math.round(s.avg)} ${s.dir}</b>`:''}${ok(s.gust)?(ok(s.avg)?', gusts ':' gusts ')+Math.round(s.gust):''}</span>`).join('')}</div></div>
+<div class="wx">${ok(x.t)?`${Math.round(x.t)}°C, feels like ${Math.round(chill(x.t,x.w))}°C<br>`:''}<span class="small">${[sky,x.snow==null?'':x.snow<.5?'no new snow':'about '+Math.round(x.snow)+' cm of snow'].filter(Boolean).join(', ')}</span></div></div>`}).join('');
   spread();
 
-  if(!L.some(x=>x.d===sel))sel=hiD.d;
+  if(!L.some(x=>x.d===sel))sel=(hiD||gD||L[0]).d;
   $('pick').innerHTML=L.map(x=>`<button type="button" data-d="${esc(x.d)}" aria-pressed="${x.d===sel}">${short(x.d)}</button>`).join('');
   const q=L.find(x=>x.d===sel);let rows='';
-  for(let h=8;h<=17;h++){    rows+=`<tr><td><strong>${p2(h)}:00</strong></td>${q.s.map(s=>{const z=s.hrs[h];return z?`<td><strong class="${z.w>=50?'hot':''}">${Math.round(z.w)}</strong> ${comp(z.u,z.v)}${ok(z.g)?`<span class="${z.g>=50?'hot':''}">gusts ${Math.round(z.g)}</span>`:''}</td>`:'<td>–</td>'}).join('')}</tr>`}
+  for(let h=8;h<=17;h++){    rows+=`<tr><td><strong>${p2(h)}:00</strong></td>${q.s.map(s=>{const z=s.hrs[h];return z?`<td>${ok(z.w)?`<strong class="${z.w>=50?'hot':''}">${Math.round(z.w)}</strong> ${comp(z.u,z.v)}`:'–'}${ok(z.g)?`<span class="${z.g>=50?'hot':''}">gusts ${Math.round(z.g)}</span>`:''}</td>`:'<td>–</td>'}).join('')}</tr>`}
   $('hours').innerHTML=`<thead><tr><th>Time</th>${q.s.map(s=>`<th><div>${mk(s.mi,q.d)}${M[s.mi].n}</div></th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
 
-  const f=data.res.find(r=>r.h);times=f.h.time;ser=data.res.map(r=>r.h?times.map((_,i)=>at(r.h,i)):null);
-  $('legend').innerHTML=M.map((m,i)=>ser[i]&&ser[i].some(Boolean)?`<li>${mk(i)}${m.n}</li>`:'').join('');
+  const f=data.res.find(r=>r.h);times=f.h.time;ser=data.res.map((r,k)=>r.h&&on[k]?times.map((_,i)=>at(r.h,i,M[k].sfc)):null);
   draw();
 }
 
@@ -237,6 +252,7 @@ function spread(){for(const t of document.querySelectorAll('.tr')){const W=t.cli
 let G=null;
 const val=z=>z?mode==='g'?z.g:z.w:null;
 function draw(){
+  $('legend').innerHTML=M.map((m,i)=>ser[i]&&ser[i].some(z=>ok(val(z)))?`<li>${mk(i)}${m.n}</li>`:'').join('');
   $('charth').textContent=(mode==='g'?'Hourly gusts':'Hourly wind speed')+', km/h';$('cW').setAttribute('aria-pressed',mode==='w');$('cG').setAttribute('aria-pressed',mode==='g');
   const s=$('plot'),W=s.clientWidth,Ht=s.clientHeight;if(!W||!L.length)return;
   const l=30,r=W-26,t=12,b=Ht-28,n=times.length,x=i=>l+i/(n-1)*(r-l),y=v=>b-v/ym*(b-t);
@@ -257,12 +273,15 @@ let cur=-1;
 function cross(i,cy){
   cur=i;const x=G.x(i),bx=$('plot').getBoundingClientRect(),tip=$('tip');
   $('cx').innerHTML=`<line x1="${x}" x2="${x}" y1="${G.t}" y2="${G.b}" stroke="var(--soft)"/>`+ser.map((a,k)=>a&&ok(val(a[i]))?`<circle cx="${x}" cy="${G.y(val(a[i]))}" r="5" fill="var(--s${k})" stroke="var(--bg)" stroke-width="2"/>`:'').join('');
-  tip.innerHTML=`<span>${short(times[i].slice(0,10))}, ${times[i].slice(11,16)}</span>`+ser.map((a,k)=>a&&a[i]?`<div style="--c:var(--s${k})"><i></i><strong>${Math.round(a[i].w)} ${comp(a[i].u,a[i].v)}</strong><span>${ok(a[i].g)?'gusts '+Math.round(a[i].g)+', ':''}${M[k].n}</span></div>`:'').join('');
+  tip.innerHTML=`<span>${short(times[i].slice(0,10))}, ${times[i].slice(11,16)}</span>`+ser.map((a,k)=>a&&a[i]?`<div style="--c:var(--s${k})"><i></i><strong>${ok(a[i].w)?Math.round(a[i].w)+' '+comp(a[i].u,a[i].v):'–'}</strong><span>${ok(a[i].g)?'gusts '+Math.round(a[i].g)+', ':''}${M[k].n}</span></div>`:'').join('');
   tip.hidden=false;const w=tip.offsetWidth,px=bx.left+x;tip.style.left=Math.max(8,px+14+w>innerWidth-8?px-14-w:px+14)+'px';tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,(cy??bx.top+60)-20))+'px';
 }
 function hide(){$('pop').hidden=$('tip').hidden=true;tapped=null;cur=-1;if($('cx'))$('cx').innerHTML=''}
 let tapped=null;
 for(const[i,k]of[['cW','w'],['cG','g']])$(i).addEventListener('click',()=>{mode=k;hide();draw()});
+$('models').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='allon')on.fill(true);else on[+b.dataset.i]=!on[+b.dataset.i];
+  try{localStorage.setItem('sc-on',JSON.stringify(Object.fromEntries(M.map((m,i)=>[m.id,on[i]]))))}catch{}
+  const id=b.id;render();if(data)$('status').textContent=say();($(id)||$('on0')).focus({preventScroll:true})});
 const P=$('plot');
 P.addEventListener('pointermove',e=>{if(!G)return;const x=e.clientX-P.getBoundingClientRect().left;cross(Math.max(0,Math.min(G.n-1,Math.round((x-G.l)/(G.r-G.l)*(G.n-1)))),e.clientY)});
 P.addEventListener('pointerdown',e=>P.dispatchEvent(new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY})));
@@ -274,7 +293,8 @@ function pop(a,touch){
   const m=M[a.dataset.i],s=L.find(x=>x.d===a.dataset.d)?.s.find(s=>s.mi===+a.dataset.i),p=$('pop');p.replaceChildren();
   const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e)};
   add('b',m.n);add('span',m.f+', '+m.by);
-  if(s){add('div',`${short(a.dataset.d)}: ${Math.round(s.avg)} km/h from ${s.dir}`,'v');if(ok(s.gust))add('span',`Gusts up to ${Math.round(s.gust)} km/h`);add('span',`Strongest hour ${Math.round(s.max)} km/h, ${Math.round(s.t)}°C`)}
+  if(s&&!ok(s.avg)){add('div',`${short(a.dataset.d)}: gusts up to ${Math.round(s.gust)} km/h`,'v');add('span','No wind speed at this height')}
+  else if(s){add('div',`${short(a.dataset.d)}: ${Math.round(s.avg)} km/h from ${s.dir}`,'v');if(ok(s.gust))add('span',`Gusts up to ${Math.round(s.gust)} km/h`);add('span',`Strongest hour ${Math.round(s.max)} km/h, ${Math.round(s.t)}°C`)}
   add('em',(touch?'Tap again to open ':'Click to open ')+m.host);
   p.hidden=false;const r=a.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';p.style.top=(r.top-h-10>8?r.top-h-10:r.bottom+10)+'px';
@@ -293,9 +313,11 @@ new ResizeObserver(()=>{hide();draw();spread()}).observe($('live'));
 
 function say(){
   const good=data?.res.filter(r=>r.h).length||0,L=data?build().filter(x=>x.s.length):[];
+  if(good&&!on.some(Boolean))return'All models are switched off. Turn at least one on.';
+  if(good&&!L.length)return'The models you switched on have no data for these dates.';
   if(!L.length)return'The live forecast did not load. '+(good?'No source covers these dates yet.':'If you are viewing this inside a chat preview, download the file and open it in Chrome, Safari, Edge or Firefox.');
   const when=new Date(data.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  return`${good} of ${M.length} sources loaded. Updated ${when}.`;
+  return`${good} of ${M.length} models loaded, ${data.res.filter((r,i)=>r.h&&on[i]).length} switched on. Updated ${when}.`;
 }
 
 async function load(){
@@ -318,6 +340,7 @@ try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&Array.isArray(c.res)&&c.
 $('f').addEventListener('submit',e=>{e.preventDefault();load()});
 for(const[i,h]of[['hTop',2830],['hMid',2100]])$(i).addEventListener('click',()=>{H=h;render();if(data)$('status').textContent=say()});
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const sl=$('pick').scrollLeft;sel=b.dataset.d;render();$('pick').scrollLeft=sl;$('pick').querySelector('[aria-pressed=true]').focus({preventScroll:true})}});
+try{const o=JSON.parse(localStorage.getItem('sc-on'));if(o)M.forEach((m,i)=>on[i]=o[m.id]!==false)}catch{}
 render();load();
 }
 </script>
