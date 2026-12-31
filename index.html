@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Serre Chevalier summit wind</title>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e131c);--panel:light-dark(#f4f6fa,#161d29);--ink:light-dark(#121824,#eef1f6);--soft:light-dark(#566074,#a3adbf);--line:light-dark(#dde2ea,#283143);--act:light-dark(#1b64be,#84b9f3);--on:light-dark(#fff,#0e131c);--red:light-dark(#c9252b,#ff7b78);--s0:light-dark(#257de0,#338ced);--s1:light-dark(#f47230,#e76624);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05);--s4:light-dark(#ee7fac,#e24d8b);--s5:light-dark(#39a84c,#35b34a);--s6:light-dark(#9a84f0,#9887ef)}
@@ -79,6 +81,7 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 <div class="top" style="align-items:center;gap:12px"><h2 id="charth">Hourly wind speed, km/h</h2><div class="seg" role="group" aria-label="Show on chart"><button type="button" id="cW" aria-pressed="true">Wind speed</button><button type="button" id="cG" aria-pressed="false">Gusts</button></div></div>
 <ul id="legend"></ul>
 <svg id="plot" role="img" tabindex="0" aria-label="Hourly wind speed from each source. The same numbers are in the hour by hour table."></svg>
+<p class="small" id="low" hidden><strong>Less reliable than the summit view.</strong> These figures partly use the 850 hPa level, which may lie below the ground here, so a sudden jump in one model may not be real. Gusts and snow come from the same forecast in both views.</p>
 <p class="small">Each line is one forecast source. Shaded columns are ski hours, 09:00–16:00. Hover over the chart, or tap it, to read any hour.</p>
 </section>
 
@@ -117,7 +120,7 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 <section class="alt"><div class="wrap">
 <h2>Sources</h2>
 <div class="scroll"><table><thead><tr><th>Source</th><th>Detail</th><th>Reaches</th><th>This download</th></tr></thead><tbody id="srcs"></tbody></table></div>
-<p>All of them arrive through <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0, free for non-commercial use). The app takes each model’s wind at the 850, 700 and 600 hPa levels and interpolates to the height you chose. MeteoSwiss counts towards gusts, snow and cloud only.</p>
+<p>All of them arrive through <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0, free for non-commercial use). The app takes each model’s wind at the 850, 700 and 600 hPa levels and interpolates to the height you chose. ItaliaMeteo has no 600 hPa level here, so 500 hPa is used instead. MeteoSwiss counts towards gusts, snow and cloud only.</p>
 <p>ECMWF, ICON, Météo-France and MeteoSwiss are on by default. GFS, ItaliaMeteo and Met Office start off and can be switched on at the top.</p>
 <p>Models with 1–2 km detail see the shape of the mountains far better than global ones, but they reach only 2 to 5 days ahead. ICON and Météo-France switch to coarser versions after about 2 days. ICON, MeteoSwiss and ItaliaMeteo share the same core model, so agreement between them counts for less than agreement with the others.</p>
 <p>If a model leaves something out, the page leaves it blank. A daily figure appears only when that model covers every ski hour, and a snow total only when it covers the whole day. Some models publish every 3 or 6 hours on later days, and Open-Meteo works out the hours in between.</p>
@@ -141,14 +144,14 @@ form button{border:0;padding:0 16px;font-weight:600;cursor:pointer}
 
 <script>
 {
-const $=i=>document.getElementById(i),LAT=44.9306,LON=6.4915,LV=[850,700,600],KEY='sc-wind-v2';
+const $=i=>document.getElementById(i),LAT=44.9306,LON=6.4915,LV=[850,700,600],KEY='sc-wind-v3';
 const M=[
 {m:'E',id:'ecmwf_ifs025',n:'ECMWF',f:'ECMWF IFS model',by:'European Centre for Medium-Range Weather Forecasts',r:'15 days',u:'https://www.ecmwf.int/en/forecasts',host:'ecmwf.int'},
 {m:'I',id:'icon_seamless',n:'ICON',f:'ICON model',by:'German weather service (DWD)',r:'About 7 days',u:'https://www.dwd.de/EN/',host:'dwd.de'},
 {m:'G',id:'gfs_seamless',n:'GFS',f:'GFS model',by:'US weather service (NOAA)',r:'16 days',u:'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',host:'ncei.noaa.gov'},
 {m:'F',id:'meteofrance_seamless',n:'Météo-France',f:'ARPEGE and AROME models',by:'French weather service (Météo-France)',r:'About 4 days',u:'https://meteofrance.com/',host:'meteofrance.com'},
 {m:'S',id:'meteoswiss_icon_seamless',n:'MeteoSwiss',f:'ICON-CH1 and CH2 models',by:'Swiss weather service',r:'5 days',u:'https://www.meteoswiss.admin.ch/weather/warning-and-forecasting-systems/icon-forecasting-systems.html',host:'meteoswiss.admin.ch',sfc:true},
-{m:'A',id:'italia_meteo_arpae_icon_2i',n:'ItaliaMeteo',f:'ICON-2I model',by:'Italian weather service (ItaliaMeteo and ARPAE)',r:'3 days',u:'https://www.arpae.it/',host:'arpae.it'},
+{m:'A',id:'italia_meteo_arpae_icon_2i',n:'ItaliaMeteo',f:'ICON-2I model',by:'Italian weather service (ItaliaMeteo and ARPAE)',r:'3 days',u:'https://www.arpae.it/',host:'arpae.it',lv:[850,700,500]},
 {m:'U',id:'ukmo_seamless',n:'Met Office',f:'Unified Model, global',by:'UK weather service',r:'7 days',u:'https://www.metoffice.gov.uk/research/approach/modelling-systems/unified-model/weather-forecasting',host:'metoffice.gov.uk'}];
 const RES=['25 km','2–11 km','13–25 km','1–11 km','1–2 km','2 km','10 km'],DEF=['ecmwf_ifs025','icon_seamless','meteofrance_seamless','meteoswiss_icon_seamless'],on=M.map(m=>DEF.includes(m.id)); // strongest here for mountain wind; the rest start switched off
 const SNAP=[['Sat 2 Jan','25–35, then 65 at night','15–20 WSW to WNW','50–61 WNW'],['Sun 3 Jan','65–70','5–15 NNW','29–38 NNW'],['Mon 4 Jan','','30 NNW','29–38 NNW'],['Tue 5 Jan','','','29–38 NW'],['Wed 6 Jan','','','29–38 NNW'],['Thu 7 Jan','','','20–28 NNW'],['Fri 8 Jan','','','20–28 NNW'],['Sat 9 Jan','','','12–19 NW']];
@@ -156,13 +159,13 @@ let H=2830,data=null,sel=null,busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const fmt=(s,o)=>day(s).toLocaleDateString('en-GB',o),short=s=>fmt(s,{weekday:'short',day:'numeric',month:'short'}).replace(',',''),long=s=>fmt(s,{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+const fmt=(s,o)=>day(s).toLocaleDateString('en-GB',o),short=s=>fmt(s,{weekday:'short',day:'numeric',month:'short'}).replace(',','');
 const ok=x=>typeof x==='number'&&isFinite(x),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const med=a=>{a=a.filter(ok).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null};
 const comp=(u,v)=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(((Math.atan2(-u,-v)*180/Math.PI+360)%360)/22.5)%16];
 const chill=(t,w)=>t<=10&&w>4.8?13.12+.6215*t-11.37*w**.16+.3965*t*w**.16:t;
 
-const url=(m,a,b)=>'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:LAT,longitude:LON,elevation:2830,models:m.id,timezone:'Europe/Paris',wind_speed_unit:'kmh',start_date:a,end_date:b,hourly:[...(m.sfc?[]:LV).flatMap(l=>['wind_speed_','wind_direction_','temperature_','geopotential_height_'].map(k=>k+l+'hPa')),'wind_gusts_10m','snowfall','cloud_cover'].join()});
+const url=(m,a,b)=>'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:LAT,longitude:LON,elevation:2830,models:m.id,timezone:'Europe/Paris',wind_speed_unit:'kmh',start_date:a,end_date:b,hourly:[...(m.sfc?[]:m.lv||LV).flatMap(l=>['wind_speed_','wind_direction_','temperature_','geopotential_height_'].map(k=>k+l+'hPa')),'wind_gusts_10m','snowfall','cloud_cover'].join()});
 
 async function get(m,a,b){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
@@ -182,17 +185,21 @@ function at(h,i,sfc){
   const lv=l=>{const q=k=>h[k+l+'hPa']?.[i],z=q('geopotential_height_'),s=q('wind_speed_'),d=q('wind_direction_'),t=q('temperature_');
     if(![z,s,d].every(ok))return null;const r=d*Math.PI/180;return{z,u:-s*Math.sin(r),v:-s*Math.cos(r),t:ok(t)?t:null}};
   const m=lv(700);if(!m)return only;
-  const o=lv(H<=m.z?850:600);if(!o)return only;
+  const o=H<=m.z?lv(850):lv(600)||lv(500);if(!o)return only; // ItaliaMeteo has no 600 hPa level, so 500 is the next one up
   const[a,b]=o.z<m.z?[o,m]:[m,o];if(H<a.z||H>b.z)return only;
   const f=(H-a.z)/(b.z-a.z),mix=q=>a[q]===null||b[q]===null?null:a[q]+(b[q]-a[q])*f,u=mix('u'),v=mix('v'),w=Math.hypot(u,v);
   return{u,v,w,t:mix('t'),g:g!==null&&g>=w?g:null};
 }
 
+// every hour of every model, worked out again only when the download or the height changes
+let C={};
+const hours=()=>{if(C.data!==data||C.H!==H)C={data,H,s:data.res.map((r,k)=>r.h?r.h.time.map((_,i)=>at(r.h,i,M[k].sfc)):null)};return C.s};
+
 function build(){
-  const out={};
-  data.res.forEach((r,mi)=>{if(!r.h||!on[mi])return;const sfc=M[mi].sfc;
+  const out={},hs=hours();
+  data.res.forEach((r,mi)=>{if(!r.h||!on[mi])return;
     r.h.time.forEach((t,i)=>{const d=t.slice(0,10),hr=+t.slice(11,13),D=out[d]??={},S=D[mi]??={hrs:{},snow:[],cl:[]};
-      const x=at(r.h,i,sfc),sn=r.h.snowfall?.[i],cl=r.h.cloud_cover?.[i];
+      const x=hs[mi][i],sn=r.h.snowfall?.[i],cl=r.h.cloud_cover?.[i];
       if(ok(sn))S.snow.push(sn);if(x)S.hrs[hr]=x;if(hr>=9&&hr<=16&&ok(cl))S.cl.push(cl)})});
   return Object.keys(out).sort().map(d=>{
     const s=[];for(const mi in out[d]){const S=out[d][mi],a=[];for(let h=9;h<=16;h++)if(S.hrs[h])a.push(S.hrs[h]);
@@ -200,11 +207,12 @@ function build(){
       const W=a.filter(x=>ok(x.w)),T=a.map(x=>x.t).filter(ok),gs=a.map(x=>x.g).filter(ok),full=W.length===8,o={mi:+mi,hrs:S.hrs,avg:null,max:null,dir:'',gust:null,
         t:T.length===8?avg(T):null,snow:S.snow.length>=24?S.snow.reduce((x,y)=>x+y,0):null,cl:S.cl.length===8?avg(S.cl):null};
       if(full){o.avg=avg(W.map(x=>x.w));o.max=Math.max(...W.map(x=>x.w));o.dir=comp(avg(W.map(x=>x.u)),avg(W.map(x=>x.v)));if(gs.length)o.gust=Math.max(...gs)}
-      else if(!W.length&&gs.length===8)o.gust=Math.max(...gs);
+      else if(gs.length===8)o.gust=Math.max(...gs);
       if([o.avg,o.gust,o.t,o.snow,o.cl].some(ok))s.push(o)}
     for(const x of s)if(ok(x.max)&&!(x.gust>=x.max))x.gust=null;
     const w=med(s.map(x=>x.avg)),t=med(s.map(x=>x.t));
-    return{d,s,w,t,gust:(g=>ok(g)&&!(g<w)?g:null)(med(s.map(x=>x.gust))),snow:med(s.map(x=>x.snow)),cl:med(s.map(x=>x.cl)),lo:Math.min(...s.flatMap(x=>[x.avg,x.gust]).filter(ok)),hi:Math.max(...s.flatMap(x=>[x.max,x.gust]).filter(ok))};
+    const all=Object.keys(out[d]).map(mi=>({mi:+mi,hrs:out[d][mi].hrs})).filter(x=>Object.keys(x.hrs).some(h=>h>=8&&h<=17)); // the hourly table also shows models that cover only part of the day
+    return{d,s,all,w,t,gust:(g=>ok(g)&&!(g<w)?g:null)(med(s.map(x=>x.gust))),snow:med(s.map(x=>x.snow)),cl:med(s.map(x=>x.cl)),lo:Math.min(...s.flatMap(x=>[x.avg,x.gust]).filter(ok)),hi:Math.max(...s.flatMap(x=>[x.max,x.gust]).filter(ok))};
   });
 }
 
@@ -218,22 +226,21 @@ function render(){
   $('title').textContent=up?'Wind on the Pic de l’Yret, 2,830 m':'Wind at mid-mountain, 2,100 m';
   $('where').textContent=up?'Highest point of Serre Chevalier, at the top of the Yret chairlift':'Middle slopes of Serre Chevalier';
   $('dayh').textContent='Day by day at '+m;
-  $('hTop').setAttribute('aria-pressed',up);$('hMid').setAttribute('aria-pressed',!up);
+  $('hTop').setAttribute('aria-pressed',up);$('hMid').setAttribute('aria-pressed',!up);$('low').hidden=up;
   $('models').innerHTML='<p>Models</p>'+M.map((m,i)=>{const r=data?.res[i];return`<button type="button" id="on${i}" data-i="${i}" style="--c:var(--s${i})" aria-pressed="${on[i]}"><i></i><span>${m.n}<small>${r?.err?'Not loaded':RES[i]+', '+m.r.replace('About ','')}</small></span></button>`}).join('')+(on.every(Boolean)?'':'<button type="button" class="txt" id="allon">Turn all on</button>')+(M.every((m,i)=>on[i]===DEF.includes(m.id))?'':'<button type="button" class="txt" id="rec">Recommended only</button>');
   $('srcs').innerHTML=M.map((m,i)=>{const r=data?.res[i],a=data?.a||$('from').value,b=data?.b||$('to').value;
     let s='Not loaded yet';if(r?.err)s='Failed: '+esc(r.err);
-    if(r?.h){const n=r.h.time.filter((_,k)=>at(r.h,k,m.sfc));s=(n.length?'Covers to '+short(n[n.length-1].slice(0,10)):'No data for these dates')+(on[i]?'':', switched off')}
+    if(r?.h){const n=r.h.time[hours()[i].findLastIndex(Boolean)];s=(n?'Covers to '+short(n.slice(0,10)):'No data for these dates')+(on[i]?'':', switched off')}
     return`<tr><td><div style="display:flex;gap:10px">${mk(i)}<div><strong>${m.n}</strong><br><span class="small">${m.f}, ${m.by}</span><br><a href="${m.u}" target="_blank" rel="noopener">${m.host}</a></div></div></td><td>${RES[i]}</td><td>${m.r}</td><td>${s}<br><a href="${esc(url(m,a,b))}" target="_blank" rel="noopener">Raw data</a></td></tr>`}).join('');
   const D=data?build():[];L=D.filter(x=>x.s.length);
   $('hourly').hidden=$('chart').hidden=$('stats').hidden=!L.length;
-  if(!L.length){$('days').innerHTML='<p>'+(data?.res.some(r=>r.h)?'The models you switched on have nothing for these dates.':'No live numbers to show. The saved ski-site forecasts are further down.')+'</p>';return}
+  if(!L.length){$('days').innerHTML='<p>'+(!data?'Loading…':!data.res.some(r=>r.h)?'No live numbers to show. The saved ski-site forecasts are further down.':on.some(Boolean)?'The models you switched on have nothing for these dates.':'All models are switched off.')+'</p>';return}
 
   const gD=L.filter(x=>ok(x.gust)).reduce((a,b)=>!a||b.gust>a.gust?b:a,null),Lw=L.filter(x=>ok(x.w)),hiD=Lw.length?Lw.reduce((a,b)=>b.w>a.w?b:a):null,loD=hiD&&Lw.reduce((a,b)=>b.w<a.w?b:a),snD=L.filter(x=>ok(x.snow)),sn=snD.map(x=>x.snow),Lt=Lw.filter(x=>ok(x.t)),
     sub=x=>short(x.d)+(differ(x)?', sources disagree':'');
   $('stats').innerHTML=[...(gD?[['Strongest gusts',Math.round(gD.gust)+' km/h',short(gD.d),gD.gust>=50]]:[]),...(hiD?[['Windiest day',Math.round(hiD.w)+' km/h',sub(hiD),hiD.w>=50],['Calmest day',Math.round(loD.w)+' km/h',sub(loD)]]:[]),...(Lt.length?(c=>[['Coldest feel',Math.round(chill(c.t,c.w))+'°C',short(c.d)+', with wind chill']])(Lt.reduce((a,b)=>chill(b.t,b.w)<chill(a.t,a.w)?b:a)):[]),...(sn.length?[['New snow',(n=>n<.5?'None':'About '+Math.round(n)+' cm')(sn.reduce((a,b)=>a+b,0)),sn.length>1?short(snD[0].d)+' to '+short(snD[sn.length-1].d):short(snD[0].d)]]:[])]
     .map(([a,b,c,h])=>`<div><dt>${a}</dt><dd${h?' class="hot"':''}>${b}<small>${c}</small></dd></div>`).join('');
 
-  for(const x of L)x.hi=Math.max(x.hi,...x.s.map(s=>s.gust).filter(ok));
   const max=Math.max(...L.map(x=>x.hi)),st=max>90?50:max>45?25:10;top=Math.max(st*Math.ceil(max/st),max>38?50:40);
   const X=v=>(v/top*100).toFixed(2)+'%',ticks=[];for(let v=0;v<=top;v+=st)ticks.push(v);
   $('days').innerHTML=`<div class="row hd"><div>Day</div><div>Wind speed</div><div>Gusts</div><div class="mid"><div class="ax">${ticks.map(v=>`<span style="left:${X(v)}">${v}</span>`).join('')}</div></div><div>Weather</div></div>`+D.map(x=>{
@@ -247,11 +254,11 @@ function render(){
 
   if(!L.some(x=>x.d===sel))sel=(hiD||gD||L[0]).d;
   $('pick').innerHTML=L.map(x=>`<button type="button" data-d="${esc(x.d)}" aria-pressed="${x.d===sel}">${short(x.d)}</button>`).join('');
-  const q=L.find(x=>x.d===sel);let rows='';
-  for(let h=8;h<=17;h++){    rows+=`<tr><td><strong>${p2(h)}:00</strong></td>${q.s.map(s=>{const z=s.hrs[h];return z?`<td>${ok(z.w)?`<strong class="${z.w>=50?'hot':''}">${Math.round(z.w)}</strong> ${comp(z.u,z.v)}`:''}${ok(z.g)?`<span class="${z.g>=50?'hot':''}">gusts ${Math.round(z.g)}</span>`:''}</td>`:'<td></td>'}).join('')}</tr>`}
-  $('hours').innerHTML=`<thead><tr><th>Time</th>${q.s.map(s=>`<th><div>${mk(s.mi,q.d)}${M[s.mi].n}</div></th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
+  const q=L.find(x=>x.d===sel),qs=q.all.length?q.all:q.s;let rows='';
+  for(let h=8;h<=17;h++){    rows+=`<tr><td><strong>${p2(h)}:00</strong></td>${qs.map(s=>{const z=s.hrs[h];return z?`<td>${ok(z.w)?`<strong class="${z.w>=50?'hot':''}">${Math.round(z.w)}</strong> ${comp(z.u,z.v)}`:''}${ok(z.g)?`<span class="${z.g>=50?'hot':''}">gusts ${Math.round(z.g)}</span>`:''}</td>`:'<td></td>'}).join('')}</tr>`}
+  $('hours').innerHTML=`<thead><tr><th>Time</th>${qs.map(s=>`<th><div>${mk(s.mi,q.d)}${M[s.mi].n}</div></th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
 
-  const f=data.res.find(r=>r.h);times=f.h.time;ser=data.res.map((r,k)=>r.h&&on[k]?times.map((_,i)=>at(r.h,i,M[k].sfc)):null);
+  const f=data.res.find(r=>r.h);times=f.h.time;ser=hours().map((a,k)=>on[k]?a:null);
   draw();
 }
 
@@ -287,7 +294,7 @@ function cross(i,cy){
   tip.innerHTML=`<span>${short(times[i].slice(0,10))}, ${times[i].slice(11,16)}</span>`+ser.map((a,k)=>a&&a[i]&&(ok(a[i].w)||ok(a[i].g))?`<div style="--c:var(--s${k})"><i></i><strong>${ok(a[i].w)?Math.round(a[i].w)+' '+comp(a[i].u,a[i].v):''}</strong><span>${ok(a[i].g)?'gusts '+Math.round(a[i].g)+', ':''}${M[k].n}</span></div>`:'').join('');
   tip.hidden=false;const w=tip.offsetWidth,px=bx.left+x;tip.style.left=Math.max(8,px+14+w>innerWidth-8?px-14-w:px+14)+'px';tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,(cy??bx.top+60)-20))+'px';
 }
-function hide(){$('pop').hidden=$('tip').hidden=true;tapped=null;cur=-1;if($('cx'))$('cx').innerHTML=''}
+function hide(){if($('pop').hidden&&$('tip').hidden)return;$('pop').hidden=$('tip').hidden=true;tapped=null;cur=-1;if($('cx'))$('cx').innerHTML=''}
 let tapped=null;
 for(const[i,k]of[['cW','w'],['cG','g']])$(i).addEventListener('click',()=>{mode=k;hide();draw()});
 $('models').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='allon')on.fill(true);else if(b.id==='rec')M.forEach((m,i)=>on[i]=DEF.includes(m.id));else on[+b.dataset.i]=!on[+b.dataset.i];
@@ -320,13 +327,13 @@ document.addEventListener('focusout',e=>{if(bad(e)&&kind==='mouse')$('pop').hidd
 document.addEventListener('click',e=>{const a=bad(e);if(!a)return;if(e.detail&&kind!=='mouse'&&tapped!==a){e.preventDefault();pop(a,true);tapped=a}else hide()});
 document.addEventListener('keydown',e=>{kind='mouse';if(e.key==='Escape')hide()});
 addEventListener('scroll',hide,{passive:true});
-new ResizeObserver(()=>{hide();draw();spread()}).observe($('live'));
+let lw=0;new ResizeObserver(([e])=>{const w=e.contentRect.width;if(w===lw)return;lw=w;hide();draw();spread()}).observe($('live'));
 
 function say(){
-  const good=data?.res.filter(r=>r.h).length||0,L=data?build().filter(x=>x.s.length):[];
-  if(good&&!on.some(Boolean))return'All models are switched off. Turn at least one on.';
-  if(good&&!L.length)return'The models you switched on have no data for these dates.';
-  if(!L.length)return'The live forecast did not load. '+(good?'No source covers these dates yet.':'If you are viewing this inside a chat preview, download the file and open it in Chrome, Safari, Edge or Firefox.');
+  const good=data.res.filter(r=>r.h).length,e=data.res.find(r=>r.err)?.err;
+  if(!good)return`The live forecast did not load: ${e.replace(/\.$/,'')}.`+(e==='Could not connect'?' Check your connection. If you are viewing this inside a chat preview, download the file and open it in Chrome, Safari, Edge or Firefox.':'');
+  if(!on.some(Boolean))return'All models are switched off. Turn at least one on.';
+  if(!L.length)return'The models you switched on have no data for these dates.';
   const when=new Date(data.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   return`${good} of ${M.length} models loaded, ${data.res.filter((r,i)=>r.h&&on[i]).length} switched on. Updated ${when}.`;
 }
@@ -338,7 +345,7 @@ async function load(){
   busy=true;$('go').disabled=true;$('go').textContent='Getting forecast…';
   try{
     const res=await Promise.all(M.map(m=>get(m,a,b)));
-    if(res.some(r=>r.h)||!data){data={a,b,at:Date.now(),res};render();$('status').textContent=say();if(res.some(r=>r.h))try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
+    if(res.some(r=>r.h)||!data?.res.some(r=>r.h)){data={a,b,at:Date.now(),res};render();$('status').textContent=say();if(res.some(r=>r.h))try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
     else{$('from').value=data.a;$('to').value=data.b;$('status').textContent='Could not refresh ('+res[0].err+'). Showing the last download. '+say()}
   }catch(e){$('status').textContent='Something went wrong: '+e.message}
   finally{busy=false;$('go').disabled=false;$('go').textContent='Get latest forecast'}
@@ -347,12 +354,14 @@ async function load(){
 $('snap').innerHTML=SNAP.map(r=>'<tr>'+r.map((c,i)=>i?`<td>${c}</td>`:`<td><strong>${c}</strong></td>`).join('')+'</tr>').join('');
 const now=new Date(),trip=iso(now)<='2027-01-09'&&iso(now)>='2026-12-25';
 $('from').value=trip?'2027-01-02':iso(now);$('to').value=trip?'2027-01-09':iso(plus(now,7));
-try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&Array.isArray(c.res)&&c.res.length===M.length&&c.b>=iso(now)){data=c;$('from').value=c.a;$('to').value=c.b;$('status').textContent=say()}}catch{}
+try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&Array.isArray(c.res)&&c.res.length===M.length&&c.b>=iso(now)){data=c;$('from').value=c.a;$('to').value=c.b}localStorage.removeItem('sc-wind-v2')}catch{}
 $('f').addEventListener('submit',e=>{e.preventDefault();load()});
 for(const[i,h]of[['hTop',2830],['hMid',2100]])$(i).addEventListener('click',()=>{H=h;render();if(data)$('status').textContent=say()});
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const sl=$('pick').scrollLeft;sel=b.dataset.d;render();$('pick').scrollLeft=sl;$('pick').querySelector('[aria-pressed=true]').focus({preventScroll:true})}});
 try{const o=JSON.parse(localStorage.getItem('sc-on2'));if(o)M.forEach((m,i)=>on[i]=o[m.id]??on[i])}catch{}
-render();load();
+render();if(data)$('status').textContent=say();
+const age=data?Date.now()-data.at:-1; // the models update every few hours at most, so a complete download under 15 minutes old is still current
+if(!(age>=0&&age<9e5&&data.res.every(r=>r.h)))load();
 }
 </script>
 </body>
